@@ -8,7 +8,7 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
   return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
 };
 
-const STORAGE_KEY = '***';
+const STORAGE_KEY = 'vibe_tarim_fields';
         
 // XSS Prevention: HTML escape utility
 function escapeHtml(str) {
@@ -181,14 +181,14 @@ function escapeHtml(str) {
           }
 
           if (matches.length === 0 && query.length >= 2) {
-            dropdown.innerHTML = `
+            window.vibeSetHTML(dropdown, `
               <div class="p-3 text-center text-xs text-mistral-slate">
                 <span class="block text-mistral-slate font-semibold mb-1">Yerel havza listesinde bulunamadı</span>
                 <button data-vibe-onclick="executeLiveGeocoding|t:${query}" class="px-3 py-1.5 rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-bold transition">
                   "${query}" için Türkiye & Dünya Haritasında Ara &rarr;
                 </button>
               </div>
-            `;
+            `);
             dropdown.classList.remove('hidden');
             return;
           }
@@ -198,31 +198,31 @@ function escapeHtml(str) {
             return;
           }
 
-          dropdown.innerHTML = matches.map(b => `
-            <div data-vibe-onclick="selectBasin|t:b.lat|t:b.lon|t:${b.name}|t:${b.city}|t:${b.type} class="p-2.5 rounded-xl hover:bg-white transition cursor-pointer flex items-center justify-between group">
+          window.vibeSetHTML(dropdown, matches.map(b => `
+            <div data-vibe-onclick="selectBasin|n:${Number(b.lat)}|n:${Number(b.lon)}|${window.vibeEncodeToken(b.name)}|${window.vibeEncodeToken(b.city)}|${window.vibeEncodeToken(b.type)}" class="p-2.5 rounded-xl hover:bg-white transition cursor-pointer flex items-center justify-between group">
               <div class="min-w-0 pr-2">
                 <div class="flex items-center gap-2">
-                  <span class="font-bold text-xs text-mistral-ink group-hover:text-mistral-orange transition">${b.name}</span>
-                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-white text-mistral-slate font-medium">${b.city}</span>
+                  <span class="font-bold text-xs text-mistral-ink group-hover:text-mistral-orange transition">${escapeHtml(b.name)}</span>
+                  <span class="text-[10px] px-1.5 py-0.2 rounded bg-white text-mistral-slate font-medium">${escapeHtml(b.city)}</span>
                 </div>
-                <div class="text-[11px] text-teal-400/90 truncate mt-0.5 font-medium">${b.type}</div>
+                <div class="text-[11px] text-teal-400/90 truncate mt-0.5 font-medium">${escapeHtml(b.type)}</div>
               </div>
               <div class="text-[10px] text-mistral-stone font-mono shrink-0">
                 ${b.lat.toFixed(2)}N, ${b.lon.toFixed(2)}E
               </div>
             </div>
-          `).join('');
+          `).join(''));
 
           // Eğer kullanıcı arama yaptıysa altına harita arama seçeneği de ekle
           if (query.length >= 2) {
-            dropdown.innerHTML += `
+            window.vibeAppendHTML(dropdown, `
               <div class="pt-2 border-t border-mistral-hairline px-2 py-1 flex items-center justify-between text-[11px]">
                 <span class="text-mistral-stone">Listede yok mu?</span>
                 <button data-vibe-onclick="executeLiveGeocoding|t:${query}" class="text-teal-400 hover:underline font-bold">
                   Canlı Haritada Ara &rarr;
                 </button>
               </div>
-            `;
+            `);
           }
 
           dropdown.classList.remove('hidden');
@@ -453,7 +453,7 @@ function escapeHtml(str) {
           const tbody = document.getElementById('daily-agro-tbody');
           if (!daily || !daily.time) return;
 
-          tbody.innerHTML = daily.time.map((dateStr, idx) => {
+          window.vibeSetHTML(tbody, daily.time.map((dateStr, idx) => {
             const d = new Date(dateStr);
             const dayName = d.toLocaleDateString('tr-TR', { weekday: 'short' });
             const tMax = daily.temperature_2m_max[idx].toFixed(0);
@@ -475,7 +475,7 @@ function escapeHtml(str) {
                 <td class="py-2.5 text-right font-bold ${rain > 0 ? 'text-blue-400' : 'text-mistral-stone'}">${rain} mm</td>
               </tr>
             `;
-          }).join('');
+          }).join(''));
         }
 
         // 4. Zirai Trend Grafiği (Chart.js)
@@ -566,11 +566,11 @@ function escapeHtml(str) {
           }
         }
 
-        function saveCurrentField() {
+        async function saveCurrentField() {
           const cropKey = document.getElementById('select-crop').value;
           const cropName = CROP_THRESHOLDS[cropKey]?.name || 'Ekin';
           const defaultName = `${currentRegionTitle} ${cropName} Parseli`;
-          const fieldName = prompt('Bu parsel için bir ad girin:', defaultName);
+          const fieldName = await window.VibeRuntime.prompt('Bu parsel için bir ad girin:', defaultName, { title: 'Parseli Kaydet', confirmLabel: 'Kaydet' });
           if (!fieldName) return;
 
           let list = getSavedFields();
@@ -595,20 +595,20 @@ function escapeHtml(str) {
           const list = getSavedFields();
 
           if (list.length === 0) {
-            grid.innerHTML = '';
+            grid.replaceChildren();
             empty.classList.remove('hidden');
             return;
           }
 
           empty.classList.add('hidden');
-          grid.innerHTML = list.map(item => `
-            <div class="p-4 rounded-2xl bg-white border border-mistral-hairline hover:border-teal-500/40 transition cursor-pointer flex flex-col justify-between" data-vibe-onclick="loadSavedField|t:item.lat|t:item.lon|t:${item.region}|t:${item.crop}>
+          window.vibeSetHTML(grid, list.map(item => `
+            <div class="p-4 rounded-2xl bg-white border border-mistral-hairline hover:border-teal-500/40 transition cursor-pointer flex flex-col justify-between" data-vibe-onclick="loadSavedField|n:${Number(item.lat)}|n:${Number(item.lon)}|${window.vibeEncodeToken(item.region)}|${window.vibeEncodeToken(item.crop)}">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 truncate max-w-[150px]">${item.region}</span>
-                  <span class="text-[9px] text-mistral-stone font-mono">${item.date}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 truncate max-w-[150px]">${escapeHtml(item.region)}</span>
+                  <span class="text-[9px] text-mistral-stone font-mono">${escapeHtml(item.date)}</span>
                 </div>
-                <h4 class="font-bold text-xs text-mistral-ink truncate mt-1">${item.name}</h4>
+                <h4 class="font-bold text-xs text-mistral-ink truncate mt-1">${escapeHtml(item.name)}</h4>
                 <p class="text-[11px] text-teal-400 mt-0.5 font-medium">${CROP_THRESHOLDS[item.crop]?.name || item.crop}</p>
               </div>
               <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between mt-3 text-xs">
@@ -616,7 +616,7 @@ function escapeHtml(str) {
                 <button data-vibe-onclick="stopprop|removeSavedField|t:${item.id}" class="text-mistral-stone hover:text-rose-400">Sil</button>
               </div>
             </div>
-          `).join('');
+          `).join(''));
         }
 
         function loadSavedField(lat, lon, regionTitle, cropKey) {
@@ -634,8 +634,8 @@ function escapeHtml(str) {
           renderSavedFields();
         }
 
-        function clearSavedFields() {
-          if (!confirm('Tüm kayıtlı tarlaları silmek istediğinize emin misiniz?')) return;
+        async function clearSavedFields() {
+          if (!(await window.VibeRuntime.confirm('Tüm kayıtlı tarlaları silmek istediğinize emin misiniz?', { title: 'Kayıtları Temizle', confirmLabel: 'Tümünü Sil' }))) return;
           localStorage.removeItem(STORAGE_KEY);
           renderSavedFields();
         }
