@@ -37,7 +37,7 @@ Bu uygulama herhangi bir özel API anahtarı veya kimlik doğrulama **gerektirme
 - **Styling:** Tailwind CSS & Mistral AI Design System
 - **Grafikler:** Chart.js
 - **Storage:** Browser LocalStorage API
-- **API Source:** Open-Meteo & OpenStreetMap Nominatim
+- **API Source:** Open-Meteo Weather & Soil API (api.open-meteo.com) + OpenStreetMap Nominatim + Chart.js
 
 ## 🏆 Krediler & Açık Kaynak Teşekkürleri
 - **[Open-Meteo](https://open-meteo.com/):** Açık kaynak ve ücretsiz zirai meteoroloji API'si için teşekkürler.
@@ -48,7 +48,7 @@ Bu uygulama herhangi bir özel API anahtarı veya kimlik doğrulama **gerektirme
 - **[VoltAgent / awesome-design-md](https://github.com/VoltAgent/awesome-design-md):** Mistral AI Tasarım Sistemi.
 
 ## 📜 Lisans
-MIT Lisansı altında açık kaynak olarak paylaşılmıştır.
+[MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
 
 ---
 Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.com/melihkarasu) ziyaret edebilirsiniz.
@@ -59,7 +59,3 @@ Daha fazla açık kaynak mikro uygulama için [GitHub profilimi](https://github.
 ## 🧩 Proje Hakkında
 
 Bu uygulama, [VibeCodedApps](https://github.com/melihkarasu/VibeCodedApps) mikro uygulama koleksiyonunun bir parçası olarak üretilmiş açık kaynak standalone sürümdür.
-
-## Lisans
-
-Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
