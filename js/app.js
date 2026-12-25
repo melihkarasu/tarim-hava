@@ -184,8 +184,8 @@ function escapeHtml(str) {
             window.vibeSetHTML(dropdown, `
               <div class="p-3 text-center text-xs text-mistral-slate">
                 <span class="block text-mistral-slate font-semibold mb-1">Yerel havza listesinde bulunamadı</span>
-                <button data-vibe-onclick="executeLiveGeocoding|t:${query}" class="px-3 py-1.5 rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-bold transition">
-                  "${query}" için Türkiye & Dünya Haritasında Ara &rarr;
+                <button data-vibe-onclick="executeLiveGeocoding|${window.vibeEncodeToken(query)}" class="px-3 py-1.5 rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-bold transition">
+                  "${escapeHtml(query)}" için Türkiye & Dünya Haritasında Ara &rarr;
                 </button>
               </div>
             `);
@@ -218,7 +218,7 @@ function escapeHtml(str) {
             window.vibeAppendHTML(dropdown, `
               <div class="pt-2 border-t border-mistral-hairline px-2 py-1 flex items-center justify-between text-[11px]">
                 <span class="text-mistral-stone">Listede yok mu?</span>
-                <button data-vibe-onclick="executeLiveGeocoding|t:${query}" class="text-teal-400 hover:underline font-bold">
+                <button data-vibe-onclick="executeLiveGeocoding|${window.vibeEncodeToken(query)}" class="text-teal-400 hover:underline font-bold">
                   Canlı Haritada Ara &rarr;
                 </button>
               </div>
@@ -609,11 +609,11 @@ function escapeHtml(str) {
                   <span class="text-[9px] text-mistral-stone font-mono">${escapeHtml(item.date)}</span>
                 </div>
                 <h4 class="font-bold text-xs text-mistral-ink truncate mt-1">${escapeHtml(item.name)}</h4>
-                <p class="text-[11px] text-teal-400 mt-0.5 font-medium">${CROP_THRESHOLDS[item.crop]?.name || item.crop}</p>
+                <p class="text-[11px] text-teal-400 mt-0.5 font-medium">${escapeHtml(CROP_THRESHOLDS[item.crop]?.name || item.crop)}</p>
               </div>
               <div class="pt-3 border-t border-mistral-hairline flex items-center justify-between mt-3 text-xs">
                 <span class="text-[10px] text-mistral-stone font-mono">${item.lat.toFixed(2)}N, ${item.lon.toFixed(2)}E</span>
-                <button data-vibe-onclick="stopprop|removeSavedField|t:${item.id}" class="text-mistral-stone hover:text-rose-400">Sil</button>
+                <button data-vibe-onclick="stopprop|removeSavedField|${window.vibeEncodeToken(item.id)}" class="text-mistral-stone hover:text-rose-400">Sil</button>
               </div>
             </div>
           `).join(''));
